@@ -1,5 +1,37 @@
 // 课后反馈助手 - 主逻辑
 
+// 安全函数：清理输入，防止 XSS
+function sanitizeInput(input) {
+    if (typeof input !== 'string') return '';
+    // 移除 HTML 标签和危险字符
+    return input
+        .replace(/<[^>]*>/g, '')
+        .replace(/[<>"'&]/g, (match) => {
+            const escapeMap = {
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+                '&': '&amp;'
+            };
+            return escapeMap[match];
+        })
+        .substring(0, 100);
+}
+
+// 防抖函数：避免频繁触发
+function debounce(func, wait = 300) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
 // 数据存储
 const STORAGE_KEYS = {
     CLASSES: 'feedback_classes',
@@ -133,11 +165,11 @@ function setupEventListeners() {
         generateFeedback();
     });
 
-    // 课程内容变化
-    document.getElementById('courseContent').addEventListener('input', function() {
+    // 课程内容变化（添加防抖）
+    document.getElementById('courseContent').addEventListener('input', debounce(function() {
         currentState.courseContent = this.value;
         generateFeedback();
-    });
+    }, 300));
 
     // 评价项目变化
     document.querySelectorAll('.eval-item').forEach((item, index) => {
@@ -203,11 +235,11 @@ function setupEventListeners() {
         currentState.feedbackText = this.value;
     });
 
-    // 补充内容变化
-    document.getElementById('supplementInput').addEventListener('input', function() {
+    // 补充内容变化（添加防抖）
+    document.getElementById('supplementInput').addEventListener('input', debounce(function() {
         currentState.supplement = this.value;
         generateFeedback();
-    });
+    }, 300));
 
     // 保存并复制按钮
     document.getElementById('saveCopyBtn').addEventListener('click', function() {
@@ -253,78 +285,98 @@ function setupEventListeners() {
         item.addEventListener('click', function() {
             document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
             this.classList.add('active');
-            // 这里可以添加页面切换逻辑
+            
+            const page = this.dataset.page;
+            
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.querySelector('.main-content').style.display = 'none';
+            
+            // 显示对应页面
+            if (page === 'feedback') {
+                document.querySelector('.main-content').style.display = 'flex';
+            } else if (page === 'class') {
+                document.getElementById('classPage').style.display = 'block';
+                renderClassListPage();
+            } else if (page === 'history') {
+                document.getElementById('historyPage').style.display = 'block';
+                renderHistoryList();
+            }
         });
     });
+    
+    // 班级页面添加按钮
+    document.getElementById('addClassBtnPage').addEventListener('click', addClassPage);
 }
 
 // 生成反馈文本
 function generateFeedback() {
     let feedback = '';
     
-    // 称呼
-    const studentName = currentState.selectedStudent || '学生';
+    // 称呼 - 清理输入防止 XSS
+    const studentName = sanitizeInput(currentState.selectedStudent || '学生');
     feedback += `${studentName}家长您好！\n\n`;
     
     // 上课时间
     feedback += `📅 上课时间：${currentState.classDate}\n`;
     feedback += `⏰ ${currentState.startTime} - ${currentState.endTime}\n\n`;
     
-    // 课程内容
+    // 课程内容 - 清理输入防止 XSS
     if (currentState.courseContent) {
-        feedback += `📚 课程内容：${currentState.courseContent}\n\n`;
+        feedback += `📚 课程内容：${sanitizeInput(currentState.courseContent)}\n\n`;
     }
     
-    // 学生表现
+    // 学生表现 - 使用连续编号
     feedback += `✅ ${studentName}今天的表现：\n`;
+    let itemIndex = 1;
     
     if (currentState.evaluations.attendance.enabled) {
-        feedback += `  1️⃣ 出勤情况：${currentState.evaluations.attendance.value}\n`;
+        feedback += `  ${itemIndex++}️⃣ 出勤情况：${currentState.evaluations.attendance.value}\n`;
     }
     
     if (currentState.evaluations.concentration.enabled) {
-        feedback += `  2️⃣ 专注度：${currentState.evaluations.concentration.value}\n`;
+        feedback += `  ${itemIndex++}️⃣ 专注度：${currentState.evaluations.concentration.value}\n`;
     }
     
     if (currentState.evaluations.understanding.enabled) {
-        feedback += `  3️⃣ 理解程度：${currentState.evaluations.understanding.value}\n`;
+        feedback += `  ${itemIndex++}️⃣ 理解程度：${currentState.evaluations.understanding.value}\n`;
     }
     
     if (currentState.evaluations.participation.enabled) {
-        feedback += `  4️⃣ 课堂参与：${currentState.evaluations.participation.value}\n`;
+        feedback += `  ${itemIndex++}️⃣ 课堂参与：${currentState.evaluations.participation.value}\n`;
     }
     
     if (currentState.evaluations.homework.enabled) {
-        feedback += `  5️⃣ 作业完成：${currentState.evaluations.homework.value}\n`;
+        feedback += `  ${itemIndex++}️⃣ 作业完成：${currentState.evaluations.homework.value}\n`;
     }
     
-    // 闪光点
+    // 闪光点 - 清理输入
     if (currentState.strengths.length > 0) {
         feedback += `\n🌟 闪光点：\n`;
         currentState.strengths.forEach((strength, index) => {
-            feedback += `  ${index + 1}. ${strength}\n`;
+            feedback += `  ${index + 1}. ${sanitizeInput(strength)}\n`;
         });
     }
     
-    // 薄弱点
+    // 薄弱点 - 清理输入
     if (currentState.weaknesses.length > 0) {
         feedback += `\n⚠️ 需要加强：\n`;
         currentState.weaknesses.forEach((weakness, index) => {
-            feedback += `  ${index + 1}. ${weakness}\n`;
+            feedback += `  ${index + 1}. ${sanitizeInput(weakness)}\n`;
         });
     }
     
     // 下次课计划
     feedback += `\n📅 下次课计划：${currentState.nextPlan}\n`;
     
-    // 作业布置
+    // 作业布置 - 清理输入
     if (currentState.homework.enabled && currentState.homework.content) {
-        feedback += `\n📝 作业布置：\n${currentState.homework.content}\n`;
+        feedback += `\n📝 作业布置：\n${sanitizeInput(currentState.homework.content)}\n`;
     }
     
-    // 补充内容
+    // 补充内容 - 清理输入
     if (currentState.supplement) {
-        feedback += `\n💬 补充说明：\n${currentState.supplement}\n`;
+        feedback += `\n💬 补充说明：\n${sanitizeInput(currentState.supplement)}\n`;
     }
     
     // 结束语
@@ -506,10 +558,15 @@ function renderClassList() {
 // 添加班级
 function addClass() {
     const input = document.getElementById('newClassName');
-    const className = input.value.trim();
+    const className = sanitizeInput(input.value.trim());
     
     if (!className) {
         showToast('请输入班级名称');
+        return;
+    }
+    
+    if (className.length > 20) {
+        showToast('班级名称不能超过20个字符');
         return;
     }
     
@@ -549,10 +606,15 @@ function hideStudentModal() {
 // 添加学生
 function addStudent() {
     const input = document.getElementById('newStudentName');
-    const studentName = input.value.trim();
+    const studentName = sanitizeInput(input.value.trim());
     
     if (!studentName) {
         showToast('请输入学生姓名');
+        return;
+    }
+    
+    if (studentName.length > 10) {
+        showToast('学生姓名不能超过10个字符');
         return;
     }
     
@@ -767,6 +829,162 @@ function updateUI() {
     }
 }
 
+// 渲染班级页面列表
+function renderClassListPage() {
+    const classList = document.getElementById('classListPage');
+    classList.innerHTML = '';
+    
+    if (classes.length === 0) {
+        classList.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">暂无班级，请添加</p>';
+        return;
+    }
+    
+    classes.forEach(className => {
+        const classItem = document.createElement('div');
+        classItem.className = 'class-item';
+        classItem.innerHTML = `
+            <span class="class-name">${className}</span>
+            <div class="class-actions">
+                <button class="btn-delete" data-class="${className}">删除</button>
+            </div>
+        `;
+        classList.appendChild(classItem);
+    });
+    
+    // 添加删除事件
+    classList.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const className = this.dataset.class;
+            deleteClass(className);
+            renderClassListPage();
+        });
+    });
+}
+
+// 班级页面添加班级
+function addClassPage() {
+    const input = document.getElementById('newClassNamePage');
+    const className = sanitizeInput(input.value.trim());
+    
+    if (!className) {
+        showToast('请输入班级名称');
+        return;
+    }
+    
+    if (className.length > 20) {
+        showToast('班级名称不能超过20个字符');
+        return;
+    }
+    
+    if (classes.includes(className)) {
+        showToast('班级已存在');
+        return;
+    }
+    
+    classes.push(className);
+    localStorage.setItem(STORAGE_KEYS.CLASSES, JSON.stringify(classes));
+    
+    input.value = '';
+    renderClassListPage();
+    renderClassList(); // 更新弹窗中的列表
+    showToast('班级添加成功');
+}
+
+// 渲染历史记录列表
+function renderHistoryList() {
+    const historyList = document.getElementById('historyList');
+    historyList.innerHTML = '';
+    
+    if (feedbackHistory.length === 0) {
+        historyList.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">暂无历史记录</p>';
+        return;
+    }
+    
+    feedbackHistory.forEach(item => {
+        const historyItem = document.createElement('div');
+        historyItem.className = 'history-item';
+        historyItem.innerHTML = `
+            <div class="history-header">
+                <span class="history-date">${new Date(item.date).toLocaleString('zh-CN')}</span>
+                <span class="history-student">${item.student}</span>
+                <span class="history-meta">${item.grade} · ${item.subject} · ${item.style}</span>
+            </div>
+            <div class="history-content">${item.content.substring(0, 100)}${item.content.length > 100 ? '...' : ''}</div>
+            <div class="history-actions">
+                <button class="btn-small" onclick="copyHistoryItem('${item.id}')">复制</button>
+                <button class="btn-delete" onclick="deleteHistoryItem('${item.id}')">删除</button>
+            </div>
+        `;
+        historyList.appendChild(historyItem);
+    });
+}
+
+// 复制历史记录
+function copyHistoryItem(id) {
+    const item = feedbackHistory.find(h => h.id === parseInt(id));
+    if (item) {
+        navigator.clipboard.writeText(item.content).then(() => {
+            showToast('已复制到剪贴板');
+        }).catch(() => {
+            showToast('复制失败');
+        });
+    }
+}
+
+// 删除历史记录
+function deleteHistoryItem(id) {
+    if (confirm('确定要删除这条记录吗？')) {
+        feedbackHistory = feedbackHistory.filter(h => h.id !== parseInt(id));
+        localStorage.setItem(STORAGE_KEYS.FEEDBACK_HISTORY, JSON.stringify(feedbackHistory));
+        renderHistoryList();
+        showToast('记录已删除');
+    }
+}
+
+// 导出历史记录
+function exportHistory(format = 'json') {
+    if (feedbackHistory.length === 0) {
+        showToast('暂无历史记录可导出');
+        return;
+    }
+    
+    let content, filename, mimeType;
+    
+    if (format === 'csv') {
+        // CSV 格式
+        const headers = ['日期', '学生', '学段', '学科', '风格', '反馈内容'];
+        const rows = feedbackHistory.map(item => [
+            new Date(item.date).toLocaleString('zh-CN'),
+            item.student,
+            item.grade,
+            item.subject,
+            item.style,
+            `"${item.content.replace(/"/g, '""')}"`
+        ]);
+        content = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        filename = `反馈记录_${new Date().toISOString().split('T')[0]}.csv`;
+        mimeType = 'text/csv;charset=utf-8';
+    } else {
+        // JSON 格式
+        content = JSON.stringify(feedbackHistory, null, 2);
+        filename = `反馈记录_${new Date().toISOString().split('T')[0]}.json`;
+        mimeType = 'application/json;charset=utf-8';
+    }
+    
+    // 创建下载链接
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showToast(`已导出 ${feedbackHistory.length} 条记录`);
+}
+
 // 显示提示消息
 function showToast(message) {
     // 创建toast元素
@@ -807,7 +1025,9 @@ function showToast(message) {
     setTimeout(() => {
         toast.style.animation = 'slideOut 0.3s ease';
         setTimeout(() => {
-            document.body.removeChild(toast);
+            if (toast.parentNode) {
+                document.body.removeChild(toast);
+            }
         }, 300);
     }, 3000);
 }

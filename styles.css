@@ -694,6 +694,97 @@ body {
     }
 }
 
+/* 页面样式 */
+.page {
+    padding: 25px;
+    background: #f8f9fa;
+    min-height: calc(100vh - 200px);
+}
+
+/* 历史记录页面 */
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.history-header h2 {
+    margin: 0;
+    color: #333;
+}
+
+.export-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.history-item {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.history-item .history-header {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.history-date {
+    color: #666;
+    font-size: 14px;
+}
+
+.history-student {
+    font-weight: 600;
+    color: #333;
+}
+
+.history-meta {
+    color: #999;
+    font-size: 12px;
+}
+
+.history-content {
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    white-space: pre-wrap;
+}
+
+.history-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* 班级页面 */
+.class-page-header {
+    margin-bottom: 20px;
+}
+
+.class-page-header h2 {
+    margin: 0;
+    color: #333;
+}
+
+.class-page-content {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
 /* 滚动条样式 */
 ::-webkit-scrollbar {
     width: 8px;

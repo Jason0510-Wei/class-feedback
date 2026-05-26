@@ -266,6 +266,36 @@
             </div>
         </nav>
 
+        <!-- 历史记录页面 -->
+        <div class="page" id="historyPage" style="display: none;">
+            <div class="history-header">
+                <h2>📋 历史记录</h2>
+                <div class="export-buttons">
+                    <button class="btn-secondary" onclick="exportHistory('json')">导出 JSON</button>
+                    <button class="btn-secondary" onclick="exportHistory('csv')">导出 CSV</button>
+                </div>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录将在这里动态生成 -->
+            </div>
+        </div>
+
+        <!-- 班级页面 -->
+        <div class="page" id="classPage" style="display: none;">
+            <div class="class-page-header">
+                <h2>🏫 班级管理</h2>
+            </div>
+            <div class="class-page-content">
+                <div class="class-form">
+                    <input type="text" class="text-input" id="newClassNamePage" placeholder="输入班级名称">
+                    <button class="btn-primary" id="addClassBtnPage">添加班级</button>
+                </div>
+                <div class="class-list" id="classListPage">
+                    <!-- 班级列表将在这里动态生成 -->
+                </div>
+            </div>
+        </div>
+
         <!-- 弹窗：选择闪光点/薄弱点 -->
         <div class="modal" id="selectionModal">
             <div class="modal-content">
