@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课后反馈助手</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>课后反馈助手</h1>
+            <div class="version">v1.0</div>
+        </header>
+
+        <main class="main-content">
+            <!-- 左侧面板 -->
+            <div class="left-panel">
+                <!-- 学段学科选择 -->
+                <section class="section">
+                    <h3>学段 & 学科</h3>
+                    <div class="button-group">
+                        <button class="btn grade-btn active" data-grade="小学">小学</button>
+                        <button class="btn grade-btn" data-grade="初中">初中</button>
+                        <button class="btn grade-btn" data-grade="高中">高中</button>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn subject-btn active" data-subject="数学">数学</button>
+                        <button class="btn subject-btn" data-subject="语文">语文</button>
+                        <button class="btn subject-btn" data-subject="英语">英语</button>
+                        <button class="btn subject-btn" data-subject="物理">物理</button>
+                        <button class="btn subject-btn" data-subject="化学">化学</button>
+                        <button class="btn subject-btn" data-subject="生物">生物</button>
+                        <button class="btn subject-btn" data-subject="历史">历史</button>
+                        <button class="btn subject-btn" data-subject="地理">地理</button>
+                        <button class="btn subject-btn" data-subject="政治">政治</button>
+                        <button class="btn subject-btn" data-subject="美术">美术</button>
+                        <button class="btn subject-btn" data-subject="编程">编程</button>
+                        <button class="btn subject-btn" data-subject="篮球">篮球</button>
+                        <button class="btn subject-btn" data-subject="书法">书法</button>
+                        <button class="btn subject-btn" data-subject="全脑开发">全脑开发</button>
+                        <button class="btn subject-btn" data-subject="托管">托管</button>
+                    </div>
+                </section>
+
+                <!-- 反馈类型 -->
+                <section class="section">
+                    <h3>反馈类型</h3>
+                    <div class="button-group">
+                        <button class="btn type-btn active" data-type="单独反馈">👤 单独反馈</button>
+                        <button class="btn type-btn" data-type="群反馈">👥 群反馈</button>
+                    </div>
+                </section>
+
+                <!-- 班级选择 -->
+                <section class="section">
+                    <h3>选择班级</h3>
+                    <div class="class-selector">
+                        <span>暂无班级，请先到「班级管理」创建</span>
+                        <button class="btn-small" id="manageClassBtn">班级管理</button>
+                    </div>
+                </section>
+
+                <!-- 学生选择 -->
+                <section class="section">
+                    <h3>选择学生</h3>
+                    <div class="student-list">
+                        <button class="btn-add" id="addStudentBtn">+ 新增</button>
+                        <div class="student-tags" id="studentTags">
+                            <!-- 学生标签将在这里动态生成 -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 上课时间 -->
+                <section class="section">
+                    <h3>上课时间</h3>
+                    <div class="time-selector">
+                        <div class="date-input">
+                            <input type="date" id="classDate" value="2026-05-26">
+                        </div>
+                        <div class="time-range">
+                            <input type="time" id="startTime" value="09:00">
+                            <span>至</span>
+                            <input type="time" id="endTime" value="10:30">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 课程内容 -->
+                <section class="section">
+                    <h3>课程内容</h3>
+                    <input type="text" class="text-input" id="courseContent" placeholder="输入本次课程内容，如：二次函数的图像与性质">
+                </section>
+
+                <!-- 评价项目 -->
+                <section class="section">
+                    <h3>评价项目</h3>
+                    <div class="evaluation-items">
+                        <div class="eval-item">
+                            <label>
+                                <input type="checkbox" checked>
+                                <span>出勤情况</span>
+                            </label>
+                            <select class="eval-select">
+                                <option value="准时">准时</option>
+                                <option value="迟到">迟到</option>
+                                <option value="缺勤">缺勤</option>
+                            </select>
+                        </div>
+                        <div class="eval-item">
+                            <label>
+                                <input type="checkbox" checked>
+                                <span>专注度</span>
+                            </label>
+                            <select class="eval-select">
+                                <option value="比较专注">比较专注</option>
+                                <option value="非常专注">非常专注</option>
+                                <option value="一般">一般</option>
+                                <option value="不够专注">不够专注</option>
+                            </select>
+                        </div>
+                        <div class="eval-item">
+                            <label>
+                                <input type="checkbox" checked>
+                                <span>理解程度</span>
+                            </label>
+                            <select class="eval-select">
+                                <option value="基本理解">基本理解</option>
+                                <option value="完全理解">完全理解</option>
+                                <option value="部分理解">部分理解</option>
+                                <option value="需要加强">需要加强</option>
+                            </select>
+                        </div>
+                        <div class="eval-item">
+                            <label>
+                                <input type="checkbox" checked>
+                                <span>课堂参与</span>
+                            </label>
+                            <select class="eval-select">
+                                <option value="正常参与">正常参与</option>
+                                <option value="积极发言">积极发言</option>
+                                <option value="被动参与">被动参与</option>
+                                <option value="很少参与">很少参与</option>
+                            </select>
+                        </div>
+                        <div class="eval-item">
+                            <label>
+                                <input type="checkbox" checked>
+                                <span>作业完成情况</span>
+                            </label>
+                            <select class="eval-select">
+                                <option value="按时完成">按时完成</option>
+                                <option value="高质量完成">高质量完成</option>
+                                <option value="部分完成">部分完成</option>
+                                <option value="未完成">未完成</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 闪光点 -->
+                <section class="section">
+                    <h3>闪光点（多选）</h3>
+                    <button class="btn-select" id="selectStrengths">+ 选择</button>
+                    <div class="selected-tags" id="strengthTags"></div>
+                </section>
+
+                <!-- 薄弱点 -->
+                <section class="section">
+                    <h3>薄弱点（多选）</h3>
+                    <button class="btn-select" id="selectWeaknesses">+ 选择</button>
+                    <div class="selected-tags" id="weaknessTags"></div>
+                </section>
+
+                <!-- 下次课计划 -->
+                <section class="section">
+                    <h3>下次课计划</h3>
+                    <select class="eval-select" id="nextPlan">
+                        <option value="继续深入">继续深入</option>
+                        <option value="复习巩固">复习巩固</option>
+                        <option value="新内容讲解">新内容讲解</option>
+                        <option value="习题练习">习题练习</option>
+                        <option value="测试评估">测试评估</option>
+                    </select>
+                </section>
+
+                <!-- 布置作业 -->
+                <section class="section">
+                    <div class="homework-section">
+                        <label>
+                            <input type="checkbox" id="homeworkCheck" checked>
+                            <span>布置作业</span>
+                        </label>
+                        <input type="text" class="text-input" id="homeworkContent" placeholder="如：练习册P32-35、背诵第三单元单词、完成试卷一张…">
+                    </div>
+                </section>
+
+                <!-- 反馈风格 -->
+                <section class="section">
+                    <h3>反馈风格</h3>
+                    <div class="button-group style-group">
+                        <button class="btn style-btn active" data-style="温和鼓励">温和鼓励</button>
+                        <button class="btn style-btn" data-style="专业客观">专业客观</button>
+                        <button class="btn style-btn" data-style="热情活泼">热情活泼</button>
+                        <button class="btn style-btn" data-style="简明扼要">简明扼要</button>
+                        <button class="btn style-btn" data-style="亲切家常">亲切家常</button>
+                        <button class="btn style-btn" data-style="严厉负责">严厉负责</button>
+                        <button class="btn style-btn" data-style="文艺走心">文艺走心</button>
+                        <button class="btn style-btn" data-style="幽默风趣">幽默风趣</button>
+                        <button class="btn style-btn" data-style="娓娓道来">娓娓道来</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 右侧面板 -->
+            <div class="right-panel">
+                <!-- 生成的反馈 -->
+                <section class="section feedback-section">
+                    <h3>📝 生成的反馈</h3>
+                    <p class="subtitle">✏️ 可直接编辑修改</p>
+                    <div class="ai-polish-section">
+                        <button class="btn-primary" id="aiPolishBtn">🤖 AI 润色</button>
+                        <input type="text" class="text-input" id="aiConstraint" placeholder="AI 约束，如：控制在200字以内、语气再活泼些…">
+                    </div>
+                    <textarea class="feedback-output" id="feedbackOutput" rows="12" placeholder="生成的反馈内容将显示在这里...">示例尹一妈妈您好！
+
+📅 上课时间：2026-05-26
+
+✅ 示例尹一今天有不少亮点：
+  1️⃣ 准时到课
+  2️⃣ 课堂上比较专注，能跟上老师的讲解
+  3️⃣ 对所学内容基本理解，核心概念没问题
+  4️⃣ 上次作业能按时完成
+
+📅 下次课继续深入当前内容
+
+如有疑问随时沟通，感谢您的配合与支持！</textarea>
+
+                    <div class="supplement-section">
+                        <h4>补充内容（选填）</h4>
+                        <textarea class="supplement-input" id="supplementInput" rows="3" placeholder="可以补充个性化评价…"></textarea>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-primary" id="saveCopyBtn">保存并复制</button>
+                        <button class="btn-secondary" id="resetBtn">重置</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-page="feedback">
+                <span class="nav-icon">📝</span>
+                <span class="nav-text">写反馈</span>
+            </div>
+            <div class="nav-item" data-page="class">
+                <span class="nav-icon">🏫</span>
+                <span class="nav-text">班级</span>
+            </div>
+            <div class="nav-item" data-page="history">
+                <span class="nav-icon">📋</span>
+                <span class="nav-text">历史</span>
+            </div>
+        </nav>
+
+        <!-- 弹窗：选择闪光点/薄弱点 -->
+        <div class="modal" id="selectionModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">选择选项</h3>
+                    <button class="modal-close" id="modalClose">&times;</button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- 选项将在这里动态生成 -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="modalCancel">取消</button>
+                    <button class="btn-primary" id="modalConfirm">确定</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗：班级管理 -->
+        <div class="modal" id="classModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>班级管理</h3>
+                    <button class="modal-close" id="classModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="class-form">
+                        <input type="text" class="text-input" id="newClassName" placeholder="输入班级名称">
+                        <button class="btn-primary" id="addClassBtn">添加班级</button>
+                    </div>
+                    <div class="class-list" id="classList">
+                        <!-- 班级列表将在这里动态生成 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="classModalCloseBtn">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗：新增学生 -->
+        <div class="modal" id="studentModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>新增学生</h3>
+                    <button class="modal-close" id="studentModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="student-form">
+                        <input type="text" class="text-input" id="newStudentName" placeholder="输入学生姓名">
+                        <button class="btn-primary" id="addStudentConfirmBtn">添加学生</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="studentModalCloseBtn">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
